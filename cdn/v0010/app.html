@@ -1,0 +1,1200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><base href="https://mizu.tastytaters.org/">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>mizu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap" media="print" onload="this.media='all'">
+  <noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Dongle:wght@400;700&display=swap"></noscript>
+  <link rel="icon" href="/favicon.ico">
+  <link rel="preload" as="style" href="/assets/css/icons.css">
+  <link href="/assets/css/icons.css?v=20261114a" rel="stylesheet">
+  <link href="/assets/css/ai.css?v=20261114a" rel="stylesheet">
+  <link href="/assets/css/us.css" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #0b0d17;
+      --accent: #818cf8;
+      --accent-rgb: 129, 140, 248;
+      --accent-glow: rgba(129, 140, 248, 0.15);
+      --text-primary: #e2e4f0;
+      --text-dim: #8b8fa8;
+      --border: rgba(129, 140, 248, 0.12);
+      --card-bg: rgba(129, 140, 248, 0.04);
+      --input-bg: rgba(129, 140, 248, 0.05);
+      --font: 'Dongle', sans-serif;
+      --bg-image: none;
+      --bg-blur: 2px;
+      --bg-brightness: 65%;
+      --sidebar-width: 240px;
+      --strip-width: 48px;
+      --toolbar-h: 46px;
+      --bm-h: 34px;
+      --gap: 2px;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: var(--font);
+    }
+
+    html {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      overscroll-behavior: none;
+    }
+
+    body {
+      height: 100vh;
+      height: 100dvh;
+      width: 100%;
+      display: block;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text-primary);
+      position: relative;
+      overscroll-behavior: none;
+      touch-action: none;
+    }
+
+    .browser {
+      --top: 2px;
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 10;
+      flex-direction: column;
+      background-image: var(--bg-image);
+      background-size: cover;
+      background-position: center;
+    }
+
+    .browser.has-bm {
+      --top: calc(var(--bm-h) + 2px);
+    }
+
+    .sidebar {
+      position: fixed;
+      left: 0;
+      top: var(--toolbar-h);
+      bottom: 0;
+      width: var(--strip-width);
+      background: rgba(6, 6, 6, .95);
+      z-index: 20;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      transition: width .22s ease;
+    }
+
+    .sidebar.open,
+    .sidebar.hover-open {
+      width: var(--sidebar-width);
+    }
+
+    .sidebar-scroll {
+      flex: 1;
+      min-height: 0;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 6px;
+      scrollbar-width: none;
+    }
+
+    .sidebar-scroll::-webkit-scrollbar {
+      display: none;
+    }
+
+    .sidebar-tabs {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .tab-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      height: 36px;
+      padding: 0 8px;
+      border-radius: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+      position: relative;
+      user-select: none;
+      overflow: hidden;
+      transition: transform .18s cubic-bezier(.2, 0, .2, 1), background .15s;
+      touch-action: none;
+      flex-shrink: 0;
+    }
+
+    .tab-item:hover {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .tab-item.active {
+      background: var(--card-bg);
+      border-color: var(--border);
+    }
+
+    .tab-favicon {
+      width: 18px;
+      height: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+      color: var(--text-dim);
+    }
+
+    .tab-item.active .tab-favicon {
+      color: var(--text-primary);
+    }
+
+    .tab-favicon img {
+      width: 16px;
+      height: 16px;
+      border-radius: 4px;
+      object-fit: contain;
+    }
+
+    .tab-info {
+      flex: 1;
+      min-width: 0;
+      display: flex;
+      align-items: center;
+    }
+
+    .tab-title {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      font-size: 1.3rem;
+      line-height: 1.1;
+      color: var(--text-primary);
+    }
+
+    .tab-url {
+      display: none;
+    }
+
+    .tab-close {
+      width: 22px;
+      height: 22px;
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-dim);
+      font-size: 11px;
+      opacity: 0;
+      transition: .15s;
+      flex-shrink: 0;
+      cursor: pointer;
+      border: none;
+      background: transparent;
+    }
+
+    .tab-item:hover .tab-close,
+    .tab-item.active .tab-close {
+      opacity: 1;
+    }
+
+    .tab-close:hover {
+      background: rgba(129, 140, 248, .1);
+      color: var(--accent);
+    }
+
+    .new-tab {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      width: 100%;
+      height: 36px;
+      margin-top: 2px;
+      padding: 0 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 1.3rem;
+      white-space: nowrap;
+      text-align: left;
+      cursor: pointer;
+      overflow: hidden;
+      transition: background .15s, color .15s;
+    }
+
+    .new-tab:hover {
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+
+    .new-tab i {
+      width: 18px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-foot {
+      display: flex;
+      flex-direction: column;
+      padding: 6px;
+      flex-shrink: 0;
+    }
+
+    .foot-item {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      border-radius: 8px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 1.2rem;
+      white-space: nowrap;
+      user-select: none;
+      overflow: hidden;
+      cursor: pointer;
+      transition: background .15s, color .15s;
+    }
+
+    .foot-item:hover {
+      background: rgba(255, 255, 255, .08);
+      color: #fff;
+    }
+
+    .foot-item i {
+      width: 18px;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .foot-label {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 2px;
+      padding: 0 12px;
+      background: rgba(6, 6, 6, .95);
+      align-items: center;
+      z-index: 25;
+      height: var(--toolbar-h);
+    }
+
+    .toolbar button {
+      background: transparent;
+      border: 1px solid transparent;
+      color: #c8caf0;
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background .15s, border-color .15s;
+      flex-shrink: 0;
+    }
+
+    .toolbar button:hover {
+      background: var(--input-bg);
+      border-color: var(--border);
+    }
+
+    .toolbar button:disabled {
+      opacity: .15;
+      cursor: not-allowed;
+      background: transparent;
+      border-color: transparent;
+      color: #2a2d45;
+    }
+
+    .toolbar button.active {
+      background: var(--card-bg);
+      border-color: var(--border);
+    }
+
+    .toolbar .bookmark-btn {
+      color: var(--text-dim);
+      margin-left: auto;
+    }
+
+    .omnibox {
+      flex: 0 1 780px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      height: 34px;
+      border-radius: 17px;
+      border: 1px solid rgba(129, 140, 248, .06);
+      background: rgba(16, 16, 16, .6);
+      transition: border-color .2s ease;
+      cursor: text;
+      margin: 0 auto 0 4px;
+    }
+
+    .omnibox:hover,
+    .omnibox:focus-within {
+      border-color: var(--border);
+    }
+
+    .omnibox-us-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%) !important;
+      width: 28px;
+      height: 28px;
+      background: transparent !important;
+      border: none !important;
+      border-radius: 6px !important;
+      color: var(--text-dim);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+      padding: 0;
+      transition: color 0.2s ease, filter 0.2s ease;
+      box-shadow: none !important;
+      outline: none;
+    }
+
+    .omnibox-us-btn .iconoir--code {
+      background-color: var(--text-dim);
+      transition: background-color 0.2s ease, filter 0.2s ease;
+    }
+
+    .omnibox-us-btn:hover .iconoir--code {
+      background-color: var(--accent);
+      filter: brightness(1.3);
+    }
+
+    .suggest {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      right: 0;
+      background: rgba(10, 10, 14, .98);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, .6);
+      padding: 4px;
+      display: none;
+      z-index: 30;
+    }
+
+    .suggest.active {
+      display: block;
+    }
+
+    .suggest-row {
+      padding: 6px 12px;
+      border-radius: 8px;
+      font-size: 1.35rem;
+      color: var(--text-primary);
+      cursor: pointer;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      transition: .15s;
+    }
+
+    .suggest-row:hover,
+    .suggest-row.active {
+      background: var(--input-bg);
+      color: var(--accent);
+    }
+
+    .toolbar-search-icon {
+      position: absolute;
+      left: 10px;
+      top: 50%;
+      transform: translateY(-50%) scale(.85);
+      pointer-events: none;
+      z-index: 5;
+    }
+
+    #urlBar {
+      flex: 1;
+      min-width: 0;
+      height: 22px;
+      display: block;
+    }
+
+    .bm-bar {
+      display: none;
+      position: fixed;
+      top: var(--toolbar-h);
+      left: calc(var(--strip-width) - 1px);
+      right: 0;
+      height: var(--bm-h);
+      padding: 0 8px;
+      gap: 2px;
+      align-items: center;
+      background: rgba(6, 6, 6, .95);
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      z-index: 21;
+      transition: left .22s ease;
+    }
+
+    .bm-bar::-webkit-scrollbar {
+      display: none;
+    }
+
+    .browser.has-bm .bm-bar {
+      display: flex;
+    }
+
+    .sidebar.open ~ .bm-bar,
+    .sidebar.hover-open ~ .bm-bar {
+      left: calc(var(--sidebar-width) - 1px);
+    }
+
+    .bm-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      height: 26px;
+      max-width: 170px;
+      padding: 0 8px;
+      border-radius: 7px;
+      color: var(--text-primary);
+      font-size: 1.25rem;
+      white-space: nowrap;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background .15s;
+    }
+
+    .bm-item:hover {
+      background: var(--input-bg);
+    }
+
+    .bm-item img {
+      width: 16px;
+      height: 16px;
+      border-radius: 3px;
+      object-fit: contain;
+      flex-shrink: 0;
+    }
+
+    .bm-item span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      min-width: 0;
+    }
+
+    .bm-remove {
+      margin-left: auto;
+      width: 20px;
+      height: 20px;
+      padding: 0;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-size: 18px;
+      line-height: 1;
+      border-radius: 5px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      flex-shrink: 0;
+      transition: opacity .12s, color .12s, background .12s;
+    }
+
+    .bm-item:hover .bm-remove {
+      opacity: 1;
+    }
+
+    .bm-remove:hover {
+      color: #ff6b6b;
+      background: rgba(255, 107, 107, .12);
+    }
+
+    .tab-frames {
+      position: relative;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    .tab-frame {
+      position: absolute;
+      top: var(--top);
+      left: var(--gap);
+      width: calc(100% - var(--gap) * 2);
+      height: calc(100% - var(--top) - var(--gap));
+      border: none;
+      border-radius: 14px;
+      background: var(--bg);
+      box-shadow: none;
+      display: none;
+      transition: left .25s ease, width .25s ease, top .2s ease, height .2s ease, border-radius .25s ease;
+    }
+
+    .tab-frame.active {
+      display: block;
+    }
+
+    .tab-frame.sidebar-open {
+      left: calc(var(--sidebar-width) + var(--gap));
+      width: calc(100% - var(--sidebar-width) - var(--gap) * 2);
+      border-top-left-radius: 0;
+      border-bottom-left-radius: 0;
+    }
+
+    .sidebar:not(.open) ~ .tab-frames .tab-frame {
+      left: calc(var(--strip-width) + var(--gap));
+      width: calc(100% - var(--strip-width) - var(--gap) * 2);
+    }
+
+    .tab-item.dragging {
+      transition: none;
+      cursor: grabbing;
+      opacity: .9;
+      z-index: 50;
+      box-shadow: 0 10px 24px rgba(0, 0, 0, .5), 0 0 0 1px rgba(129, 140, 248, .15);
+      background: var(--card-bg);
+    }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.7);
+      z-index: 200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-overlay.active {
+      display: flex;
+    }
+    .modal {
+      background: var(--bg);
+      border: 1px solid rgba(129, 140, 248, 0.15);
+      border-radius: 16px;
+      padding: 24px;
+      width: 360px;
+      box-shadow: 0 16px 48px rgba(0, 0, 0, 0.8);
+    }
+    .modal h3 {
+      font-size: 1.8rem;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+      font-weight: 400;
+    }
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      justify-content: flex-end;
+      margin-top: 8px;
+    }
+    .modal-btn {
+      padding: 6px 16px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      font-size: 1.2rem;
+      font-family: var(--font);
+      transition: 0.15s;
+    }
+    .modal-btn.save {
+      background: rgba(var(--accent-rgb), 0.15);
+      color: var(--accent);
+      border: 1px solid rgba(var(--accent-rgb), 0.2);
+    }
+    .modal-btn.save:hover {
+      background: rgba(var(--accent-rgb), 0.25);
+    }
+    .modal-btn.cancel {
+      background: transparent;
+      border: 1px solid var(--border);
+      color: var(--text-dim);
+    }
+    .modal-btn.cancel:hover {
+      background: var(--input-bg);
+      color: var(--text-primary);
+    }
+    .modal-btn.delete {
+      background: rgba(255, 107, 107, 0.15);
+      color: #ff6b6b;
+      border: 1px solid rgba(255, 107, 107, 0.2);
+    }
+    .modal-btn.delete:hover {
+      background: rgba(255, 107, 107, 0.25);
+    }
+    .rm-bm-name {
+      font-size: 1.3rem;
+      color: var(--text-primary);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      margin-bottom: 16px;
+    }
+    .modal-input {
+      padding: 8px 12px; border-radius: 8px; border: 1px solid var(--border);
+      background: var(--input-bg); color: var(--text-primary);
+      font-size: 1.3rem; outline: none; font-family: var(--font);
+      width: 100%;
+    }
+    .modal-input:focus { border-color: var(--accent); }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      right: 24px;
+      background: rgba(129,140,248,0.75);
+      color: #fff;
+      padding: 8px 20px;
+      border-radius: 12px;
+      font-size: 1.3rem;
+      z-index: 999;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.2s;
+      font-family: var(--font);
+    }
+
+    .sidebar-backdrop {
+      display: none;
+    }
+
+    @media (max-width: 720px) {
+      :root {
+        --toolbar-h: calc(46px + env(safe-area-inset-top));
+      }
+
+      .toolbar {
+        gap: 0;
+        padding: env(safe-area-inset-top) 6px 0;
+      }
+
+      .toolbar button {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+      }
+
+      .toolbar button[title="forward"],
+      .toolbar button[title="bookmark"],
+      .toolbar button[title="home"],
+      .toolbar button[title="fullscreen"] {
+        display: none;
+      }
+
+      .omnibox {
+        flex: 1 1 auto;
+        min-width: 0;
+        margin: 0 2px;
+      }
+
+      .sidebar {
+        width: min(82vw, 300px);
+        transform: translateX(-100%);
+        transition: transform .22s ease;
+        background: #060606;
+        z-index: 24;
+      }
+
+      .sidebar.open {
+        width: min(82vw, 300px);
+        transform: none;
+      }
+
+      .sidebar-foot {
+        padding-bottom: calc(6px + env(safe-area-inset-bottom));
+      }
+
+      .browser.has-bm .sidebar {
+        top: calc(var(--toolbar-h) + var(--bm-h));
+      }
+
+      .sidebar-backdrop {
+        position: fixed;
+        inset: var(--toolbar-h) 0 0;
+        display: none;
+        background: rgba(0, 0, 0, .45);
+        z-index: 23;
+      }
+
+      .browser.has-bm .sidebar-backdrop {
+        inset: calc(var(--toolbar-h) + var(--bm-h)) 0 0;
+      }
+
+      .sidebar.open ~ .sidebar-backdrop {
+        display: block;
+      }
+
+      .bm-bar,
+      .sidebar.open ~ .bm-bar {
+        left: 0;
+      }
+
+      .bm-item {
+        height: 30px;
+        padding: 0 10px;
+        font-size: 1.35rem;
+      }
+
+      .bm-remove {
+        width: 24px;
+        height: 24px;
+        opacity: 1;
+      }
+
+      .sidebar:not(.open) ~ .tab-frames .tab-frame,
+      .tab-frame.sidebar-open {
+        left: var(--gap);
+        width: calc(100% - var(--gap) * 2);
+        border-radius: 14px;
+      }
+
+      .tab-close {
+        opacity: 1;
+      }
+
+      .modal {
+        width: calc(100% - 32px) !important;
+        max-width: 420px;
+      }
+
+      .toast {
+        left: 16px;
+        right: 16px;
+        bottom: max(16px, env(safe-area-inset-bottom));
+        text-align: center;
+      }
+    }
+
+    @media (hover: none) and (max-width: 720px) {
+      .sidebar.hover-open:not(.open) {
+        transform: translateX(-100%);
+      }
+
+      .sidebar.hover-open:not(.open) ~ .sidebar-backdrop {
+        display: none;
+      }
+    }
+
+    @media (max-width: 720px) and (max-height: 520px) {
+      .sidebar-foot {
+        flex-direction: row;
+        flex-wrap: wrap;
+      }
+
+      .foot-item {
+        width: 50%;
+        padding: 4px 8px;
+      }
+
+      .tab-item,
+      .new-tab {
+        height: 32px;
+      }
+
+      .new-tab {
+        margin-top: 0;
+      }
+    }
+
+    @media (max-height: 420px) {
+      .sidebar-foot {
+        display: none;
+      }
+    }
+  
+</style>
+</head>
+<body>
+  <div class="browser active" id="browser">
+    <div class="toolbar">
+      <button id="sidebarToggle" onclick="togglesidebar()" title="tabs"><i id="sidebarToggleIcon" class="lucide--panel-left-open"></i></button>
+      <button onclick="goback()" title="back"><i class="mingcute--left-fill"></i></button>
+      <button onclick="goforward()" title="forward"><i class="mingcute--right-fill"></i></button>
+      <button onclick="reload()" title="reload"><i class="material-symbols--refresh"></i></button>
+      <button class="bookmark-btn" onclick="togglebookmark()" title="bookmark"><i class="material-symbols--star-outline-rounded"></i></button>
+      <div class="omnibox" onclick="document.getElementById('urlBar').focus()">
+        <i class="material-symbols--search-rounded toolbar-search-icon"></i>
+        <shadow-input id="urlBar"></shadow-input>
+        <button id="userscript-btn" onclick="openus()" title="userscripts" class="omnibox-us-btn" style="right:4px"><i class="iconoir--code"></i><span class="us-badge"></span></button>
+        <div class="suggest" id="suggestBox"></div>
+      </div>
+      <button onclick="home()" title="home"><i class="ic--round-home"></i></button>
+      <button onclick="fullscreen()" title="fullscreen"><i class="material-symbols--fullscreen-rounded" id="fsIcon"></i></button>
+    </div>
+    <div class="sidebar" id="sidebar">
+      <div class="sidebar-scroll">
+        <div class="sidebar-tabs" id="sidebarTabs"></div>
+        <button class="new-tab" onclick="newtab()" title="new tab"><i class="ic--round-plus"></i><span>new tab</span></button>
+      </div>
+      <div class="sidebar-foot">
+        <a href="javascript:void(0)" class="foot-item" onclick="openbrowser(event, '/ai.html')" title="ai">
+          <i class="mingcute--ai-fill"></i><span class="foot-label">ai</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openbrowser(event, '/chat.html')" title="chat">
+          <i class="majesticons--chat"></i><span class="foot-label">chat</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openbrowser(event, '/study.html')" title="study">
+          <i class="lucide--gamepad-2"></i><span class="foot-label">study</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openroblox(event)" title="roblox">
+          <i class="bxl--roblox"></i><span class="foot-label">roblox</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openbrowser(event, 'https://www.youtube.com/')" title="youtube">
+          <i class="akar-icons--youtube-fill"></i><span class="foot-label">youtube</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openaccount()" title="account">
+          <i class="mdi--account"></i><span class="foot-label">account</span>
+        </a>
+        <a href="javascript:void(0)" class="foot-item" onclick="openbrowser(event, '/settings.html')" title="settings">
+          <i class="material-symbols--settings-rounded"></i><span class="foot-label">settings</span>
+        </a>
+      </div>
+    </div>
+    <div class="sidebar-backdrop" onclick="togglesidebar()"></div>
+    <div class="bm-bar" id="bmBar"></div>
+    <div class="tab-frames" id="tabFrames"></div>
+  </div>
+
+  <div class="modal-overlay" id="rmBmModal">
+    <div class="modal">
+      <h3>remove bookmark?</h3>
+      <div class="rm-bm-name" id="rmBmName"></div>
+      <div class="modal-actions">
+        <button class="modal-btn cancel" onclick="cancelremovebm()">cancel</button>
+        <button class="modal-btn delete" onclick="confirmremovebm()">delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      var css = ':host{flex:1;min-width:0;height:22px;display:block}' +
+        'input{width:100%;height:22px;line-height:22px;background:transparent;border:none;outline:none;color:var(--text-primary);font-size:22px;text-align:left;padding:0 40px 0 34px;font-family:var(--font);transform:translateY(1.25px);box-sizing:border-box}' +
+        'input::placeholder{color:#555}';
+      class ShadowInput extends HTMLElement {
+        connectedCallback() {
+          if (this._input) return;
+          const root = this.attachShadow({ mode: 'open' });
+          root.innerHTML = '<style>' + css + '</style><input type="text" placeholder="search or enter url..." autocomplete="off">';
+          this._input = root.querySelector('input');
+          this._input.addEventListener('focus', () => {
+            this._input.select();
+          });
+          this._input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' && typeof navigateurlbar === 'function') navigateurlbar();
+          });
+        }
+        get value() { return this._input ? this._input.value : ''; }
+        set value(v) { if (this._input) this._input.value = v; }
+        focus() { if (this._input) this._input.focus(); }
+        blur() { if (this._input) this._input.blur(); }
+      }
+      if (!customElements.get('shadow-input')) customElements.define('shadow-input', ShadowInput);
+    })();
+  </script>
+  <script src="/assets/js/stuff.js"></script>
+  <script src="/assets/js/globals.js?v=20261114a"></script>
+  <script src="/assets/js/idb.js"></script>
+  <script src="/assets/js/account.js"></script>
+  <script src="/assets/js/sync.js"></script>
+  <script>mizuAccount.init();</script>
+  <script src="/assets/js/autocover.js"></script>
+  <script src="/assets/js/theme.js" defer></script>
+  <script src="/assets/js/blox.js" defer></script>
+  <script src="/assets/js/app.js" defer></script>
+  <script src="/assets/js/vv.js" defer></script>
+  <script src="/assets/js/userscripts.js" defer></script>
+
+  <script>
+    window.home = function() {
+      window.location.href = '/index.html';
+    };
+
+    window.addEventListener('message', function(e) {
+      if (e.data && e.data.type === 'showbookmarks') {
+        if (typeof showbookmarks === 'function') showbookmarks();
+      }
+    });
+
+    function startnav() {
+      var e;
+      try { e = sessionStorage.getItem('navurl'); } catch (ex) { e = null; }
+      try { sessionStorage.removeItem('navurl'); } catch (ex) {}
+      if (e) {
+        var t = typeof norm === 'function' ? norm(e) : e;
+        if (typeof newtab === 'function') {
+          newtab(t).catch(function(err) { console.error('nav failed:', err); });
+        }
+      } else if (typeof tabs !== 'undefined' && Array.isArray(tabs) && tabs.length === 0) {
+        if (typeof newtab === 'function') {
+          newtab().catch(function(err) { console.error('newtab failed:', err); });
+        }
+      }
+    }
+
+    window.addEventListener('pageshow', function(e) {
+      if (e.persisted) {
+        if (typeof urlbar !== 'undefined' && urlbar) urlbar.value = '';
+        startnav();
+      }
+    });
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', startnav);
+    } else {
+      startnav();
+    }
+
+    document.getElementById('sidebar').addEventListener('click', function(e) {
+      if (!window.matchMedia('(max-width: 720px)').matches) return;
+      if (!e.target.closest('.tab-item, .new-tab, .foot-item')) return;
+      if (sidebaropen) togglesidebar();
+    });
+
+    var suggestbox = document.getElementById('suggestBox');
+    var suggestlist = [];
+    var suggestidx = -1;
+    var suggesttimer = null;
+    var suggestreq = null;
+
+    function hidesuggest() {
+      if (suggestreq) { suggestreq.abort(); suggestreq = null; }
+      suggestbox.classList.remove('active');
+      suggestbox.innerHTML = '';
+      suggestlist = [];
+      suggestidx = -1;
+    }
+
+    function marksuggest() {
+      var rows = suggestbox.children;
+      for (var i = 0; i < rows.length; i++) rows[i].classList.toggle('active', i === suggestidx);
+    }
+
+    function picksuggest(text) {
+      urlbar.value = text;
+      hidesuggest();
+      navigateurlbar();
+    }
+
+    function showsuggest(list) {
+      suggestlist = list;
+      suggestidx = -1;
+      if (!list.length) { hidesuggest(); return; }
+      suggestbox.innerHTML = '';
+      list.forEach(function(text, i) {
+        var row = document.createElement('div');
+        row.className = 'suggest-row';
+        row.textContent = text;
+        row.addEventListener('mousedown', function(e) {
+          e.preventDefault();
+          picksuggest(text);
+        });
+        suggestbox.appendChild(row);
+      });
+      suggestbox.classList.add('active');
+    }
+
+    function fetchsuggest() {
+      var q = urlbar.value.trim();
+      if (q.length < 2) { hidesuggest(); return; }
+      if (suggestreq) suggestreq.abort();
+      var req = new AbortController();
+      suggestreq = req;
+      fetch('/api/suggest?q=' + encodeURIComponent(q), { signal: req.signal })
+        .then(function(r) { return r.json(); })
+        .then(function(data) {
+          if (req !== suggestreq || urlbar.value.trim() !== q) return;
+          suggestreq = null;
+          showsuggest((data && data.suggestions) || []);
+        })
+        .catch(function(err) {
+          if (err && err.name === 'AbortError') return;
+          if (req !== suggestreq) return;
+          suggestreq = null;
+          hidesuggest();
+        });
+    }
+
+    urlbar.addEventListener('input', function() {
+      clearTimeout(suggesttimer);
+      suggesttimer = setTimeout(fetchsuggest, 120);
+    });
+
+    urlbar.addEventListener('keydown', function(e) {
+      if (!suggestlist.length) return;
+      if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        suggestidx = (suggestidx + 1) % suggestlist.length;
+        marksuggest();
+      } else if (e.key === 'ArrowUp') {
+        e.preventDefault();
+        suggestidx = suggestidx <= 0 ? suggestlist.length - 1 : suggestidx - 1;
+        marksuggest();
+      } else if (e.key === 'Enter' && suggestidx >= 0) {
+        e.preventDefault();
+        e.stopPropagation();
+        picksuggest(suggestlist[suggestidx]);
+      } else if (e.key === 'Escape') {
+        hidesuggest();
+      }
+    }, true);
+
+    urlbar.addEventListener('focusout', function() {
+      setTimeout(hidesuggest, 120);
+    });
+
+    var bmbar = document.getElementById('bmBar');
+    var bmsig = '';
+
+    function bmitems() {
+      var src = null;
+      try {
+        if (typeof bookmarks !== 'undefined' && Array.isArray(bookmarks)) src = bookmarks;
+      } catch (e) {}
+      if (!src) {
+        try {
+          for (var i = 0; i < localStorage.length && !src; i++) {
+            var k = localStorage.key(i);
+            if (!/bookmark/i.test(k)) continue;
+            var v = JSON.parse(localStorage.getItem(k));
+            if (Array.isArray(v)) src = v;
+          }
+        } catch (e) {}
+      }
+      var out = [];
+      (src || []).forEach(function(b, i) {
+        var url = typeof b === 'string' ? b : (b && (b.url || b.href));
+        if (!url) return;
+        var host = '';
+        try { host = new URL(url, location.href).hostname; } catch (e) {}
+        var icon = (b && (b.favicon || b.icon)) || (host ? 'https://www.google.com/s2/favicons?domain=' + encodeURIComponent(host) + '&sz=32' : '');
+        out.push({ url: url, title: (b && (b.title || b.name)) || host || url, icon: icon, index: i });
+      });
+      return out;
+    }
+
+    function renderbm() {
+      var items = bmitems();
+      var sig = JSON.stringify(items);
+      if (sig === bmsig) return;
+      bmsig = sig;
+      bmbar.innerHTML = '';
+      items.forEach(function(b) {
+        var a = document.createElement('a');
+        a.className = 'bm-item';
+        a.title = b.url;
+        if (b.icon) {
+          var img = document.createElement('img');
+          img.src = b.icon;
+          img.alt = '';
+          img.onerror = function() { img.style.display = 'none'; };
+          a.appendChild(img);
+        }
+        var s = document.createElement('span');
+        s.textContent = b.title;
+        a.appendChild(s);
+        var rm = document.createElement('button');
+        rm.className = 'bm-remove';
+        rm.type = 'button';
+        rm.title = 'remove bookmark';
+        rm.textContent = '\u00d7';
+        rm.addEventListener('click', function(e) {
+          e.preventDefault();
+          e.stopPropagation();
+          askremovebm(b.index, b.title);
+        });
+        rm.addEventListener('auxclick', function(e) { e.preventDefault(); e.stopPropagation(); });
+        rm.addEventListener('mousedown', function(e) { e.preventDefault(); e.stopPropagation(); });
+        a.appendChild(rm);
+        a.addEventListener('click', function(e) {
+          e.preventDefault();
+          urlbar.value = b.url;
+          navigateurlbar();
+        });
+        a.addEventListener('auxclick', function(e) {
+          if (e.button !== 1) return;
+          e.preventDefault();
+          newtab(typeof norm === 'function' ? norm(b.url) : b.url);
+        });
+        bmbar.appendChild(a);
+      });
+      document.getElementById('browser').classList.toggle('has-bm', items.length > 0);
+    }
+
+    var pendingbm = null;
+
+    function askremovebm(index, title) {
+      pendingbm = index;
+      document.getElementById('rmBmName').textContent = title || '';
+      document.getElementById('rmBmModal').classList.add('active');
+    }
+
+    function cancelremovebm() {
+      pendingbm = null;
+      document.getElementById('rmBmModal').classList.remove('active');
+    }
+
+    function confirmremovebm() {
+      document.getElementById('rmBmModal').classList.remove('active');
+      if (pendingbm === null) return;
+      var idx = pendingbm;
+      pendingbm = null;
+      var list = null;
+      try { if (typeof getbookmarks === 'function') list = getbookmarks(); } catch (e) {}
+      if (!Array.isArray(list)) {
+        try { list = JSON.parse(localStorage.getItem('mizu_bookmarks') || '[]'); } catch (e) { list = []; }
+        if (!Array.isArray(list)) list = [];
+      }
+      if (idx >= 0 && idx < list.length) {
+        list.splice(idx, 1);
+        try {
+          if (typeof savebookmarks === 'function') savebookmarks(list);
+          else localStorage.setItem('mizu_bookmarks', JSON.stringify(list));
+        } catch (e) {}
+      }
+      bmsig = '';
+      renderbm();
+    }
+
+    renderbm();
+    setInterval(renderbm, 1000);
+    window.addEventListener('storage', renderbm);
+
+    (function() {
+      var modal = document.getElementById('rmBmModal');
+      modal.addEventListener('mousedown', function(e) {
+        if (e.target === modal) cancelremovebm();
+      });
+      document.addEventListener('keydown', function(e) {
+        if (e.key === 'Escape' && modal.classList.contains('active')) cancelremovebm();
+      });
+    })();
+  </script>
+</body>
+</html>
